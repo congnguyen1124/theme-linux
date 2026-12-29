@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=CN Desktop
+Comment=Custom Rust desktop shell and file manager on niri
+Exec=/usr/local/bin/cn-desktop-session
+TryExec=/usr/local/bin/cn-desktop-session
+Type=Application
+DesktopNames=niri;CNDesktop;
+X-CNDesktop-Managed=true

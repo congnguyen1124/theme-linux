@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CN Files
+Comment=Browse folders in tabs
+Exec=@CN_FILES_EXEC@ %f
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileTools;
+StartupWMClass=dev.cn.Files
+X-CNDesktop-Managed=true

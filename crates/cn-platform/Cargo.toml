@@ -1,0 +1,9 @@
+[package]
+name = "cn-platform"
+version = "0.1.0"
+edition = "2024"
+description = "Filesystem and process adapters for CN Desktop on Linux"
+license = "MIT"
+
+[dependencies]
+cn-core = { path = "../cn-core" }

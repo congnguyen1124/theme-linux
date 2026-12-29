@@ -1,0 +1,29 @@
+# CN Shell configuration. This file is preserved during subsequent installs.
+# Restart the affected cn-shell process after editing.
+clock_format = "%a %d %b  %H:%M"
+
+# Commands and arguments are passed separately; shell expansion is not used.
+# Supported built-in icons: files, terminal, browser, overview.
+[[dock]]
+label = "Files"
+icon = "files"
+program = "cn-files"
+args = []
+
+[[dock]]
+label = "Terminal"
+icon = "terminal"
+program = "foot"
+args = []
+
+[[dock]]
+label = "Browser"
+icon = "browser"
+program = "firefox"
+args = []
+
+[[dock]]
+label = "Overview"
+icon = "overview"
+program = "niri"
+args = ["msg", "action", "toggle-overview"]

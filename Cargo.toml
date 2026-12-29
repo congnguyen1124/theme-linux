@@ -1,0 +1,30 @@
+[workspace]
+members = [
+    "apps/cn-files",
+    "apps/cn-shell",
+    "crates/cn-core",
+    "crates/cn-platform",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+iced = { version = "=0.14.0", default-features = false, features = ["wgpu", "tiny-skia", "tokio", "wayland", "x11", "advanced-shaping", "svg"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+cn-core = { path = "crates/cn-core" }
+cn-platform = { path = "crates/cn-platform" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[profile.dev]
+debug = 1
+

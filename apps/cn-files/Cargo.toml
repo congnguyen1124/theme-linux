@@ -1,0 +1,18 @@
+[package]
+name = "cn-files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "A native Rust file browser with independent directory tabs"
+
+[dependencies]
+iced.workspace = true
+tokio.workspace = true
+cn-core.workspace = true
+cn-platform.workspace = true
+
+[dev-dependencies]
+# Official Iced headless simulator; does not start a window-system event loop.
+iced_test = "=0.14.0"
+

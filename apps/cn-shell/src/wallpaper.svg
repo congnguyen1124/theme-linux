@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#101827"/><stop offset=".52" stop-color="#25203b"/><stop offset="1" stop-color="#100f20"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#5969a7"/><stop offset=".45" stop-color="#75518b"/><stop offset="1" stop-color="#242239"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2c375c"/><stop offset=".55" stop-color="#322547"/><stop offset="1" stop-color="#161727"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#8aafe3" stop-opacity=".15"/><stop offset=".45" stop-color="#d6a9db" stop-opacity=".6"/><stop offset="1" stop-color="#a6a6db" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
+  <path fill="url(#ridge)" d="M-100 880C140 590 355 766 600 540S1070 270 1320 430s360 220 440 130v480H-100Z"/>
+  <path fill="none" stroke="url(#edge)" stroke-width="2" d="M-100 880C140 590 355 766 600 540S1070 270 1320 430s360 220 440 130"/>
+  <path fill="url(#front)" d="M-100 665C120 900 390 850 650 790s430-285 690-90 310 80 420 10v350H-100Z"/>
+  <path fill="none" stroke="#8191bc" stroke-opacity=".13" stroke-width="1.5" d="M-100 665C120 900 390 850 650 790s430-285 690-90 310 80 420 10"/>
+</svg>

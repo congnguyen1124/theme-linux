@@ -1,0 +1,25 @@
+[package]
+name = "cn-shell"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Native Wayland panel, launcher dock and wallpaper for CN Desktop"
+
+[dependencies]
+iced = { version = "=0.14.0", default-features = false, features = ["wgpu", "tiny-skia", "tokio", "wayland", "advanced-shaping", "svg"] }
+iced_layershell = { version = "=0.19.1", default-features = false }
+tokio = { version = "1", features = ["process", "time"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+
+# Match iced_layershell 0.19.1's upstream lockfile. Its key conversions are
+# written against beta.2; beta.5 adds a NativeKeyCode variant and currently
+# breaks iced_exdevtools. Cargo's prerelease range otherwise selects beta.5.
+# Remove these pins together after upgrading to an upstream fixed release.
+winit-core = "=0.31.0-beta.2"
+winit-common = "=0.31.0-beta.2"
+
+[dev-dependencies]
+iced_test = "=0.14.0"
+

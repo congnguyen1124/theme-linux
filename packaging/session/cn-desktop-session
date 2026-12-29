@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# CN Desktop session launcher. Installed as a static script, never generated
+# using the installer's HOME. All user paths are resolved at login time.
+set -euo pipefail
+
+if (( EUID == 0 )); then
+    printf '%s\n' 'Start CN Desktop as your regular login user, not root.' >&2
+    exit 1
+fi
+
+if [[ $# -gt 0 ]]; then
+    printf '%s\n' 'This launcher takes no arguments. For development use scripts/run-nested.sh.' >&2
+    exit 2
+fi
+
+: "${HOME:?The login session must provide HOME}"
+cn_config_root="${XDG_CONFIG_HOME:-$HOME/.config}/cn-desktop"
+cn_original_config_set="${NIRI_CONFIG+x}"
+cn_original_config="${NIRI_CONFIG-}"
+export PATH="$HOME/.local/bin:$PATH"
+export NIRI_CONFIG="$cn_config_root/niri.kdl"
+
+# niri selects its tested portal configuration using the niri identity.
+# The compositor may normalize XDG_CURRENT_DESKTOP to niri at session startup.
+export XDG_CURRENT_DESKTOP='niri:CNDesktop'
+export XDG_SESSION_DESKTOP='cn-desktop'
+export XDG_SESSION_TYPE='wayland'
+
+for cn_required in niri niri-session cn-shell cn-files; do
+    if ! command -v "$cn_required" >/dev/null 2>&1; then
+        printf 'Missing required executable: %s\n' "$cn_required" >&2
+        printf '%s\n' 'Install niri and run scripts/install-user.sh first.' >&2
+        exit 1
+    fi
+done
+
+if [[ ! -r "$NIRI_CONFIG" ]]; then
+    printf 'Missing readable session config: %s\n' "$NIRI_CONFIG" >&2
+    printf '%s\n' 'Run scripts/install-user.sh as your login user.' >&2
+    exit 1
+fi
+
+niri validate --config "$NIRI_CONFIG"
+
+# Match niri-session's manager selection and reject an existing session before
+# arming cleanup. Nothing below changes the manager environment until upstream
+# niri-session imports it.
+cn_manager=''
+if command -v systemctl >/dev/null 2>&1; then
+    cn_manager='systemd'
+    if systemctl --user -q is-active niri.service; then
+        printf '%s\n' 'A niri session is already running; its environment was left unchanged.' >&2
+        exit 1
+    fi
+elif command -v dinitctl >/dev/null 2>&1; then
+    cn_manager='dinit'
+    if dinitctl --quiet --user is-started niri 2>/dev/null; then
+        printf '%s\n' 'A niri session is already running; its environment was left unchanged.' >&2
+        exit 1
+    fi
+fi
+
+# Upstream imports all exported variables, but does not clear NIRI_CONFIG.
+# An ownership marker proves that this invocation reached that import stage;
+# an early rejection must not clean up somebody else's manager environment.
+cn_expected_owner="cn-desktop-$$-$RANDOM-$RANDOM"
+export CN_DESKTOP_ENV_OWNER="$cn_expected_owner"
+
+cn_cleanup_environment() {
+    local cn_status="$1"
+    trap - EXIT
+    set +e
+
+    if [[ "$cn_manager" == systemd ]]; then
+        # No eval/source: only compare our simple marker, never parse other values.
+        if ! systemctl --user show-environment 2>/dev/null |
+            grep -Fx "CN_DESKTOP_ENV_OWNER=$cn_expected_owner" >/dev/null; then
+            exit "$cn_status"
+        fi
+        if systemctl --user -q is-active niri.service; then
+            exit "$cn_status"
+        fi
+    elif [[ "$cn_manager" == dinit ]]; then
+        # dinitctl has no environment getter. Upstream's successful return plus
+        # a stopped session is the conservative cleanup point on this backend.
+        if (( cn_status != 0 )) || dinitctl --quiet --user is-started niri 2>/dev/null; then
+            exit "$cn_status"
+        fi
+    else
+        exit "$cn_status"
+    fi
+
+    # D-Bus cannot unset activation variables. An empty NIRI_CONFIG is explicitly
+    # treated by niri like an absent variable, so clear it there with an empty value.
+    if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+        dbus-update-activation-environment "NIRI_CONFIG=$cn_original_config" \
+            CN_DESKTOP_ENV_OWNER= ||
+            printf '%s\n' 'Could not restore the D-Bus activation configuration.' >&2
+    fi
+    if [[ "$cn_manager" == systemd ]]; then
+        if [[ "$cn_original_config_set" == x ]]; then
+            systemctl --user set-environment "NIRI_CONFIG=$cn_original_config"
+        else
+            systemctl --user unset-environment "NIRI_CONFIG=$NIRI_CONFIG"
+        fi
+        systemctl --user unset-environment "CN_DESKTOP_ENV_OWNER=$cn_expected_owner"
+    else
+        if [[ "$cn_original_config_set" == x ]]; then
+            dinitctl --quiet --user setenv "NIRI_CONFIG=$cn_original_config"
+        else
+            dinitctl --quiet --user unsetenv NIRI_CONFIG
+        fi
+        dinitctl --quiet --user unsetenv CN_DESKTOP_ENV_OWNER
+    fi
+    exit "$cn_status"
+}
+
+trap 'cn_cleanup_environment "$?"' EXIT
+cn_session_status=0
+niri-session || cn_session_status=$?
+exit "$cn_session_status"

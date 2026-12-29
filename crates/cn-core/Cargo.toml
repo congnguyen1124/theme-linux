@@ -1,0 +1,8 @@
+[package]
+name = "cn-core"
+version = "0.1.0"
+edition = "2024"
+description = "UI-independent navigation and tab state for CN Files"
+license = "MIT"
+
+[dependencies]

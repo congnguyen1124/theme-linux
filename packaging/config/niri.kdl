@@ -1,0 +1,62 @@
+// CN Desktop: a separate desktop session using niri >= 25.05.
+// This file is installed to ~/.config/cn-desktop/niri.kdl.
+// It is selected through NIRI_CONFIG; it does not replace niri's own config.
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+    }
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+layout {
+    gaps 12
+    background-color "#0d1426"
+    focus-ring {
+        width 2
+        active-color "#a49aff"
+        inactive-color "#3d4663"
+    }
+    border {
+        off
+    }
+}
+
+// These are real Wayland layer-shell clients, not simulated desktop windows.
+spawn-at-startup "cn-shell" "--surface" "background"
+spawn-at-startup "cn-shell" "--surface" "panel"
+spawn-at-startup "cn-shell" "--surface" "dock"
+spawn-at-startup "cn-files"
+
+// Start every application as a floating window. Move/resize with Mod+mouse.
+window-rule {
+    open-floating true
+    geometry-corner-radius 14
+    clip-to-geometry true
+}
+
+binds {
+    // Mod is Super in a real session and Alt in niri's nested window.
+    Mod+E { spawn "cn-files"; }
+    Mod+T { spawn "foot"; }
+    Mod+B { spawn "firefox"; }
+    Mod+Space { toggle-overview; }
+    Mod+Q { close-window; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+V { toggle-window-floating; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // niri displays its confirmation dialog; do not add skip-confirmation.
+    Mod+Shift+E { quit; }
+    Ctrl+Alt+Delete { quit; }
+
+    // No lock-screen shortcut is configured in this starter.
+    // Add a real ext-session-lock client only after installing/configuring it.
+}
